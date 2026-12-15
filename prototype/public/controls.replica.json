@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "scope": "usersim-report",
+  "groups": [
+    { "id": "scenario", "label": "Scenario" },
+    { "id": "filters", "label": "Filters" },
+    { "id": "tuning", "label": "Visual Tuning" }
+  ],
+  "controls": [
+    {
+      "id": "scenario",
+      "label": "Seed Scenario",
+      "group": "scenario",
+      "type": "select",
+      "default": "acme-data-live",
+      "options": [
+        "acme-data-live",
+        "beta-canary-fail",
+        "clean-ship-ready"
+      ],
+      "binding": { "type": "field", "selector": "#scenario-select" }
+    },
+    {
+      "id": "severity",
+      "label": "Severity Filter",
+      "group": "filters",
+      "type": "segmented",
+      "default": "ALL",
+      "options": ["ALL", "P0", "P1", "P2"],
+      "binding": { "type": "field", "selector": "#severity-select" }
+    },
+    {
+      "id": "verification",
+      "label": "Proof Level",
+      "group": "filters",
+      "type": "select",
+      "default": "ALL",
+      "options": ["ALL", "verified", "consensus"],
+      "binding": { "type": "field", "selector": "#verification-select" }
+    },
+    {
+      "id": "showQuadknob",
+      "label": "Quadknob Panel",
+      "group": "tuning",
+      "type": "boolean",
+      "default": false,
+      "binding": { "type": "field", "selector": "#quadknob-toggle" }
+    }
+  ]
+}

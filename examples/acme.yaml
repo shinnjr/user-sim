@@ -1,0 +1,11 @@
+site_name: Acme Data App
+site_url: https://acme-data.example
+routes:
+  - /
+  - /pricing
+  - /docs
+auto_discover: true
+max_discovered_routes: 6
+load_users: 4
+load_duration_sec: 6
+focus_rounds: 2

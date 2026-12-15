@@ -1,0 +1,283 @@
+{
+  "scenarios": {
+    "acme-data-live": {
+      "schema_version": "report.v1",
+      "run_id": "seed-acme-20261202",
+      "generated_at": "2026-12-02T07:30:00Z",
+      "site_url": "https://acme-data.example",
+      "site_name": "AcmeData.example",
+      "ship_score": 82,
+      "verdict": "FIX_P1_BEFORE_ADS",
+      "cost_usd": 0.0,
+      "llm_model": "Inkling-2-Mini-Unbound (local oMLX)",
+      "duration_sec": 68.4,
+      "engines_run": ["visual", "focus", "persona", "load"],
+      "summary": {
+        "p0_count": 0,
+        "p1_count": 2,
+        "p2_count": 1,
+        "verified_count": 1,
+        "consensus_count": 2,
+        "dropped_noise_count": 4
+      },
+      "findings": [
+        {
+          "id": "F-001",
+          "engine": "visual",
+          "severity": "P1",
+          "verification": "verified",
+          "agreed_personas": 0,
+          "title": "Mobile horizontal overflow (18px) on Data Mall pricing cards at 390px",
+          "evidence": "document.documentElement.scrollWidth (408) > clientWidth (390) on /pricing",
+          "remedy": "Add overflow-x-clip and wrap MCP code snippet with break-all inside pricing table.",
+          "route": "/pricing",
+          "screenshot_path": null
+        },
+        {
+          "id": "F-002",
+          "engine": "focus",
+          "severity": "P1",
+          "verification": "consensus",
+          "agreed_personas": 3,
+          "title": "First-time buyers want a 5-row sample preview before opening Stripe checkout",
+          "evidence": "3/3 blind personas (Impatient Quant, GovCon Broker, Real Estate Ops) independently asked for an inline CSV/JSON sample prior to subscribing.",
+          "remedy": "Embed a live 5-row schema + sample JSON drawer above the Season Pass CTA.",
+          "route": "/stores/government",
+          "screenshot_path": null
+        },
+        {
+          "id": "F-003",
+          "engine": "persona",
+          "severity": "P2",
+          "verification": "consensus",
+          "agreed_personas": 2,
+          "title": "MCP setup link took 3 clicks to discover from homepage",
+          "evidence": "2/3 behavioral personas scrolled past the hero looking for API/MCP docs before finding /mcp in the header.",
+          "remedy": "Add a secondary 'Connect MCP' button next to the primary hero CTA.",
+          "route": "/",
+          "screenshot_path": null
+        }
+      ],
+      "focus_group": [
+        {
+          "persona": "Impatient Quant Buyer",
+          "clarity_score": 8,
+          "trust_score": 7,
+          "would_buy": "maybe",
+          "top_objection": "Show me 5 live rows and exact update latency before I pull out a card."
+        },
+        {
+          "persona": "Skeptical GovCon Consultant",
+          "clarity_score": 9,
+          "trust_score": 8,
+          "would_buy": "yes",
+          "top_objection": "Clear value vs GovWin, just confirm federal vs state/local coverage upfront."
+        },
+        {
+          "persona": "Non-Technical Operations Manager",
+          "clarity_score": 6,
+          "trust_score": 7,
+          "would_buy": "maybe",
+          "top_objection": "Explain 'MCP server' in one plain-English sentence (e.g., plug straight into Claude/ChatGPT)."
+        }
+      ],
+      "persona_sessions": [
+        {
+          "persona": "Impatient Clicker",
+          "task": "Find a dataset and reach Stripe Checkout",
+          "outcome": "completed_safe_stop",
+          "steps": 3,
+          "dead_clicks": 0,
+          "notes": "Reached checkout.stripe.com redirect cleanly in 3 steps; stopped at payment boundary."
+        },
+        {
+          "persona": "Careful Researcher",
+          "task": "Locate MCP endpoint documentation and sample schema",
+          "outcome": "completed",
+          "steps": 4,
+          "dead_clicks": 0,
+          "notes": "Found /mcp via top navigation after scanning hero section."
+        }
+      ],
+      "load_metrics": {
+        "users": 8,
+        "duration_sec": 10,
+        "requests": 96,
+        "failures": 0,
+        "fail_ratio": 0.0,
+        "rps": 9.6,
+        "p50_ms": 62,
+        "p95_ms": 148,
+        "p99_ms": 211
+      },
+      "screenshots": []
+    },
+    "beta-canary-fail": {
+      "schema_version": "report.v1",
+      "run_id": "seed-canary-fail-20261202",
+      "generated_at": "2026-12-02T07:35:00Z",
+      "site_url": "http://127.0.0.1:8787",
+      "site_name": "Canary 5-Bug Fixture",
+      "ship_score": 34,
+      "verdict": "BLOCK_RELEASE",
+      "cost_usd": 0.0,
+      "llm_model": "Inkling-2-Mini-Unbound (local oMLX)",
+      "duration_sec": 29.1,
+      "engines_run": ["visual", "focus", "persona", "load"],
+      "summary": {
+        "p0_count": 2,
+        "p1_count": 3,
+        "p2_count": 0,
+        "verified_count": 4,
+        "consensus_count": 1,
+        "dropped_noise_count": 2
+      },
+      "findings": [
+        {
+          "id": "C-001",
+          "engine": "visual",
+          "severity": "P0",
+          "verification": "verified",
+          "agreed_personas": 0,
+          "title": "Uncaught TypeError on page load",
+          "evidence": "TypeError: Cannot read properties of undefined (reading 'price')",
+          "remedy": "Guard null payload before rendering parcel price card.",
+          "route": "/",
+          "screenshot_path": null
+        },
+        {
+          "id": "C-002",
+          "engine": "persona",
+          "severity": "P0",
+          "verification": "verified",
+          "agreed_personas": 2,
+          "title": "Dead primary CTA button ('Start Underwriting' does nothing on click)",
+          "evidence": "2/2 personas clicked #buy-now; URL and DOM remained unchanged after 2000ms.",
+          "remedy": "Attach valid route handler or checkout redirect to #buy-now.",
+          "route": "/",
+          "screenshot_path": null
+        },
+        {
+          "id": "C-003",
+          "engine": "visual",
+          "severity": "P1",
+          "verification": "verified",
+          "agreed_personas": 0,
+          "title": "Broken link returns HTTP 404 (/missing-docs)",
+          "evidence": "HEAD /missing-docs returned 404 Not Found",
+          "remedy": "Fix href or deploy target route.",
+          "route": "/",
+          "screenshot_path": null
+        },
+        {
+          "id": "C-004",
+          "engine": "visual",
+          "severity": "P1",
+          "verification": "verified",
+          "agreed_personas": 0,
+          "title": "Broken hero image (naturalWidth === 0)",
+          "evidence": "img[src='/broken-hero.png'] failed to decode",
+          "remedy": "Restore missing static image asset.",
+          "route": "/",
+          "screenshot_path": null
+        },
+        {
+          "id": "C-005",
+          "engine": "focus",
+          "severity": "P1",
+          "verification": "consensus",
+          "agreed_personas": 3,
+          "title": "Opaque enterprise jargon hides pricing completely",
+          "evidence": "3/3 blind personas flagged 'synergistic bespoke quantum paradigm' with no stated dollar price.",
+          "remedy": "Replace jargon with plain-English outcome and transparent monthly price.",
+          "route": "/",
+          "screenshot_path": null
+        }
+      ],
+      "focus_group": [
+        {
+          "persona": "Impatient Buyer",
+          "clarity_score": 2,
+          "trust_score": 2,
+          "would_buy": "no",
+          "top_objection": "No idea what this costs or what it actually does."
+        }
+      ],
+      "persona_sessions": [
+        {
+          "persona": "Impatient Clicker",
+          "task": "Click the primary buy button",
+          "outcome": "abandoned",
+          "steps": 3,
+          "dead_clicks": 2,
+          "notes": "Button #buy-now produced zero navigation or UI change."
+        }
+      ],
+      "load_metrics": {
+        "users": 5,
+        "duration_sec": 5,
+        "requests": 42,
+        "failures": 0,
+        "fail_ratio": 0.0,
+        "rps": 8.4,
+        "p50_ms": 9,
+        "p95_ms": 21,
+        "p99_ms": 34
+      },
+      "screenshots": []
+    },
+    "clean-ship-ready": {
+      "schema_version": "report.v1",
+      "run_id": "seed-clean-20261202",
+      "generated_at": "2026-12-02T07:40:00Z",
+      "site_url": "https://gamma-app.example",
+      "site_name": "GammaApp.example (Clean State)",
+      "ship_score": 98,
+      "verdict": "SHIP_READY",
+      "cost_usd": 0.0,
+      "llm_model": "Inkling-2-Mini-Unbound (local oMLX)",
+      "duration_sec": 34.2,
+      "engines_run": ["visual", "focus", "persona", "load"],
+      "summary": {
+        "p0_count": 0,
+        "p1_count": 0,
+        "p2_count": 0,
+        "verified_count": 0,
+        "consensus_count": 0,
+        "dropped_noise_count": 1
+      },
+      "findings": [],
+      "focus_group": [
+        {
+          "persona": "SMB Founder",
+          "clarity_score": 9,
+          "trust_score": 9,
+          "would_buy": "yes",
+          "top_objection": "None - clear AI consulting scope and direct contact CTA."
+        }
+      ],
+      "persona_sessions": [
+        {
+          "persona": "SMB Prospect",
+          "task": "Understand services and locate contact booking",
+          "outcome": "completed",
+          "steps": 2,
+          "dead_clicks": 0,
+          "notes": "Found services and booking CTA immediately."
+        }
+      ],
+      "load_metrics": {
+        "users": 5,
+        "duration_sec": 5,
+        "requests": 50,
+        "failures": 0,
+        "fail_ratio": 0.0,
+        "rps": 10.0,
+        "p50_ms": 44,
+        "p95_ms": 95,
+        "p99_ms": 118
+      },
+      "screenshots": []
+    }
+  }
+}

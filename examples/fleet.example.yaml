@@ -1,0 +1,7 @@
+sites:
+  - site_name: Acme Data App
+    site_url: https://acme-data.example
+    routes: ["/", "/pricing"]
+  - site_name: Field Guide
+    site_url: https://field-guide.example
+    routes: ["/", "/tools"]

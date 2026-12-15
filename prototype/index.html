@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UserSim v2 - Unified Human Simulation Report</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192235;
+      --border: #25314a;
+      --fg: #edf2ff;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --card-radius: 12px;
+      --card-padding: 18px;
+      --grid-gap: 16px;
+      --body-size: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    .shell { max-width: 1240px; margin: 0 auto; padding: 24px 20px 96px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolbar label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--muted);
+    }
+    select, input[type="checkbox"] {
+      background: var(--surface-2); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 6px; font-size: 12px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: var(--grid-gap); margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--card-radius); padding: var(--card-padding);
+    }
+    .diff-banner {
+      margin-bottom: 18px; border-left: 4px solid var(--accent);
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
+    }
+    .kpi-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .verdict-SHIP_READY, .ok { color: var(--ok); }
+    .verdict-FIX_P1_BEFORE_ADS, .warn { color: var(--warn); }
+    .verdict-BLOCK_RELEASE, .err { color: var(--err); }
+    .section-title {
+      font-size: 15px; font-weight: 600; margin: 26px 0 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .findings-list, .stack { display: grid; gap: var(--grid-gap); }
+    .finding { display: grid; gap: 8px; border-left: 4px solid var(--border); }
+    .finding.sev-P0 { border-left-color: var(--err); }
+    .finding.sev-P1 { border-left-color: var(--warn); }
+    .finding.sev-P2 { border-left-color: var(--accent); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .badge.P0 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .badge.P1 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .badge.P2 { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+    .badge.verified { color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .badge.consensus { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); }
+    .evidence {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: var(--muted); background: #090d14;
+      padding: 8px 10px; border-radius: 8px; overflow-x: auto;
+    }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--grid-gap); }
+    .shot-grid, .filmstrip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--grid-gap);
+    }
+    .shot-grid img, .filmstrip img {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block;
+    }
+    .meter-track { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .meter-fill { height: 100%; background: var(--warn); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    .empty { color: var(--ok); padding: 20px; text-align: center; }
+    .muted { color: var(--muted); }
+    .debate-box { background: var(--surface-2); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <h1 id="report-title">UserSim v2 Report</h1>
+        <p id="report-subtitle">Loading simulation data...</p>
+      </div>
+      <div class="toolbar">
+        <label id="scenario-wrap">
+          Scenario
+          <select id="scenario-select">
+            <option value="acme-data-live">acme-data-live</option>
+            <option value="beta-canary-fail">beta-canary-fail</option>
+            <option value="clean-ship-ready">clean-ship-ready</option>
+          </select>
+        </label>
+        <label>
+          Severity
+          <select id="severity-select">
+            <option value="ALL">ALL</option>
+            <option value="P0">P0</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+          </select>
+        </label>
+        <label>
+          Proof
+          <select id="verification-select">
+            <option value="ALL">ALL</option>
+            <option value="verified">verified</option>
+            <option value="consensus">consensus</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="quadknob-toggle" />
+          Quadknob Tune
+        </label>
+      </div>
+    </header>
+
+    <div id="diff-slot"></div>
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <div class="section-title">
+      <span>Prioritized Findings (Deterministic + Blind Multi-Persona Consensus)</span>
+      <span class="muted" id="finding-count"></span>
+    </div>
+    <section class="findings-list" id="findings-list"></section>
+
+    <div class="two-col" style="margin-top: 24px;">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">2-Round Focus Group &amp; Price Sensitivity (Local oMLX · $0)</div>
+        <div id="debate-box"></div>
+        <div id="focus-table"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Core Web Vitals, Responsive &amp; WCAG 2.2 Matrix</div>
+        <div id="cwv-table"></div>
+        <div id="bp-table" style="margin-top:14px;"></div>
+        <div id="api-table" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Multi-Step Cognitive Persona Journeys &amp; Filmstrip Replay</div>
+    <section class="stack" id="persona-section"></section>
+
+    <div class="section-title">Weighted Locust Traffic Swarm</div>
+    <section class="card" id="load-section"></section>
+
+    <div id="shots-section" style="display:none;">
+      <div class="section-title">Captured Viewport Screenshots</div>
+      <section class="shot-grid" id="shot-grid"></section>
+    </div>
+  </div>
+
+  <!-- quadknob: opt-in visual feel tuning panel -->
+  <div id="quadknob-mount"></div>
+
+  <script>
+    window.__USERSIM_REPORT__ = window.__USERSIM_REPORT__ || null;
+
+    let seedScenarios = null;
+    let activeReport = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function fmtDelta(n, suffix = "", invert = false) {
+      if (n === null || n === undefined) return "n/a";
+      const sign = n > 0 ? "+" : "";
+      const good = invert ? n <= 0 : n >= 0;
+      const cls = n === 0 ? "muted" : (good ? "ok" : "err");
+      return `<span class="${cls}">${sign}${n}${suffix}</span>`;
+    }
+
+    function render() {
+      if (!activeReport) return;
+      const r = activeReport;
+      const sevFilter = document.getElementById("severity-select").value;
+      const verFilter = document.getElementById("verification-select").value;
+
+      document.getElementById("report-title").textContent = `${r.site_name || r.site_url} - UserSim`;
+      const routesTxt = (r.discovered_routes && r.discovered_routes.length) ? ` · Routes: ${r.discovered_routes.join(", ")}` : "";
+      document.getElementById("report-subtitle").textContent =
+        `${r.site_url}${routesTxt} · Model: ${r.llm_model} · API Cost: $${Number(r.cost_usd || 0).toFixed(2)} · ${Number(r.duration_sec || 0).toFixed(1)}s`;
+
+      // Diff banner
+      const diffEl = document.getElementById("diff-slot");
+      if (r.diff_vs_previous) {
+        const d = r.diff_vs_previous;
+        diffEl.innerHTML = `
+          <div class="card diff-banner">
+            <div>
+              <strong>Compared vs. previous run (${esc(d.baseline_run_id)})</strong>
+              <div class="muted" style="font-size:12px;">
+                Score: ${fmtDelta(d.ship_score_delta)} · P0: ${fmtDelta(d.p0_delta, "", true)} · P1: ${fmtDelta(d.p1_delta, "", true)} · Load p95: ${fmtDelta(d.p95_ms_delta, "ms", true)} · LCP: ${fmtDelta(d.lcp_ms_delta, "ms", true)}
+              </div>
+            </div>
+            <div class="badges">
+              <span class="badge verified">${(d.resolved_findings || []).length} resolved</span>
+              <span class="badge ${(d.new_regressions || []).length ? "P0" : "verified"}">${(d.new_regressions || []).length} new regressions</span>
+              <span class="badge">${d.persistent_count} unchanged</span>
+            </div>
+          </div>
+        `;
+      } else {
+        diffEl.innerHTML = "";
+      }
+
+      const maxLcp = (r.web_vitals && r.web_vitals.length) ? Math.max(...r.web_vitals.map(w => w.lcp_ms)) : null;
+      const kpis = [
+        { label: "Ship Score", val: `${r.ship_score}/100`, cls: `verdict-${r.verdict}` },
+        { label: "Verdict", val: (r.verdict || "").replaceAll("_", " "), cls: `verdict-${r.verdict}` },
+        { label: "P0 / P1 / P2", val: `${r.summary.p0_count} / ${r.summary.p1_count} / ${r.summary.p2_count}`, cls: "" },
+        { label: "Noise Filtered", val: `${r.summary.dropped_noise_count} dropped`, cls: "" },
+        { label: "Worst LCP", val: maxLcp !== null ? `${Math.round(maxLcp)} ms` : "n/a", cls: maxLcp && maxLcp > 4000 ? "err" : "" },
+        { label: "Load p95", val: r.load_metrics ? `${r.load_metrics.p95_ms} ms` : "n/a", cls: "" },
+        { label: "LLM API Cost", val: `$${Number(r.cost_usd || 0).toFixed(2)}`, cls: "ok" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="card">
+          <div class="kpi-label">${esc(k.label)}</div>
+          <div class="kpi-val ${esc(k.cls)}">${esc(k.val)}</div>
+        </div>
+      `).join("");
+
+      // Findings
+      const filtered = (r.findings || []).filter(f => {
+        if (sevFilter !== "ALL" && f.severity !== sevFilter) return false;
+        if (verFilter !== "ALL" && f.verification !== verFilter) return false;
+        return true;
+      });
+      document.getElementById("finding-count").textContent = `${filtered.length} shown of ${(r.findings || []).length}`;
+      const listEl = document.getElementById("findings-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card empty">No findings match the active filter. Clean pass!</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(f => `
+          <article class="card finding sev-${esc(f.severity)}">
+            <div class="badges">
+              <span class="badge ${esc(f.severity)}">${esc(f.severity)}</span>
+              <span class="badge ${esc(f.verification)}">${esc(f.verification)}${f.agreed_personas ? ` (${f.agreed_personas} personas)` : ""}</span>
+              <span class="badge">${esc(f.engine)}</span>
+              <span class="muted">${esc(f.route || "/")}</span>
+            </div>
+            <strong>${esc(f.title)}</strong>
+            <div class="evidence">${esc(f.evidence)}</div>
+            <div><span class="muted">Fix:</span> ${esc(f.remedy)}</div>
+          </article>
+        `).join("");
+      }
+
+      // Focus Group + Debate
+      const debateEl = document.getElementById("debate-box");
+      if (r.focus_debate && r.focus_debate.consensus_takeaway) {
+        const d = r.focus_debate;
+        debateEl.innerHTML = `
+          <div class="debate-box">
+            <div><strong>Round ${d.rounds} Synthesis:</strong> ${esc(d.consensus_takeaway)}</div>
+            ${d.highest_impact_fix ? `<div style="margin-top:6px;"><span class="ok"><strong>#1 Conversion Fix:</strong></span> ${esc(d.highest_impact_fix)}</div>` : ""}
+            ${d.recommended_price_band ? `<div style="margin-top:4px;" class="muted">Panel Price Band: <strong>${esc(d.recommended_price_band)}</strong></div>` : ""}
+          </div>
+        `;
+      } else {
+        debateEl.innerHTML = "";
+      }
+
+      const fg = r.focus_group || [];
+      document.getElementById("focus-table").innerHTML = fg.length ? `
+        <table>
+          <thead><tr><th>Persona</th><th>Clarity / Trust</th><th>Buy</th><th>WTP</th><th>Objection &amp; R2 Note</th></tr></thead>
+          <tbody>
+            ${fg.map(p => {
+              const wtp = p.price_sensitivity ? `${p.price_sensitivity.bargain_usd || "?"} - ${p.price_sensitivity.expensive_usd || "?"}` : "-";
+              return `<tr>
+                <td><strong>${esc(p.persona)}</strong></td>
+                <td>${esc(p.clarity_score)}/10 · ${esc(p.trust_score)}/10</td>
+                <td>${esc(p.would_buy)}</td>
+                <td class="muted">${esc(wtp)}</td>
+                <td class="muted">${esc(p.top_objection)}${p.round2_rebuttal ? `<br><em>R2: ${esc(p.round2_rebuttal)}</em>` : ""}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : `<p class="muted">Focus group engine not run.</p>`;
+
+      // CWV + Breakpoints + API
+      const cwv = r.web_vitals || [];
+      document.getElementById("cwv-table").innerHTML = cwv.length ? `
+        <table>
+          <thead><tr><th>Route</th><th>TTFB</th><th>LCP</th><th>CLS</th><th>Size</th><th>Net Errs</th></tr></thead>
+          <tbody>
+            ${cwv.map(w => `<tr>
+              <td>${esc(w.route)}</td>
+              <td>${Math.round(w.ttfb_ms)}ms</td>
+              <td class="${w.lcp_ms > 4000 ? "err" : ""}">${Math.round(w.lcp_ms)}ms</td>
+              <td class="${w.cls > 0.25 ? "err" : ""}">${w.cls}</td>
+              <td>${w.transfer_kb} KB</td>
+              <td class="${w.failed_requests ? "warn" : "ok"}">${w.failed_requests}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      ` : `<p class="muted">No Core Web Vitals captured.</p>`;
+
+      const bps = r.breakpoints || [];
+      document.getElementById("bp-table").innerHTML = bps.length ? `
+        <div class="muted" style="font-size:12px; margin-bottom:6px;">4-Breakpoint Responsive Matrix</div>
+        <div class="badges">
+          ${bps.map(b => `<span class="badge ${b.passed ? "verified" : "P1"}">${esc(b.route)} · ${b.width}px ${b.passed ? "OK" : `+${b.overflow_px}px`}</span>`).join("")}
+        </div>
+      ` : "";
+
+      const apis = r.api_checks || [];
+      document.getElementById("api-table").innerHTML = apis.length ? `
+        <div class="muted" style="font-size:12px; margin-bottom:6px;">API / MCP Endpoint Checks</div>
+        <table>
+          <thead><tr><th>Endpoint</th><th>Status</th><th>Latency</th><th>Result</th></tr></thead>
+          <tbody>
+            ${apis.map(a => `<tr>
+              <td>${esc(a.label || a.path)}</td>
+              <td class="${a.passed ? "ok" : "err"}">${esc(a.status)}</td>
+              <td>${a.latency_ms}ms</td>
+              <td class="muted">${esc(a.detail)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      ` : "";
+
+      // Persona Filmstrip Sessions
+      const ps = r.persona_sessions || [];
+      document.getElementById("persona-section").innerHTML = ps.length ? ps.map(s => `
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <div>
+              <strong>${esc(s.persona)}</strong> <span class="badge">${esc(s.viewport || "desktop")}</span>
+              <span class="badge ${s.outcome === "abandoned" || s.outcome === "error" ? "P0" : "verified"}">${esc(s.outcome)}</span>
+              <div class="muted" style="font-size:12px; margin-top:4px;">Goal: ${esc(s.task)} · ${esc(s.notes)}</div>
+            </div>
+            <div class="muted" style="font-size:12px;">
+              Steps: ${s.steps} · Dead Clicks: ${s.dead_clicks} · Peak Frustration: ${s.peak_frustration || 0}/100
+            </div>
+          </div>
+          ${(s.filmstrip && s.filmstrip.length) ? `
+            <div class="filmstrip">
+              ${s.filmstrip.map(st => `
+                <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px;">
+                  <div style="font-size:12px;"><strong>Step ${st.step}: ${esc(st.action)}</strong> ${st.target_label ? `'${esc(st.target_label)}'` : ""}</div>
+                  <div class="muted" style="font-size:11px; margin:4px 0;">"${esc(st.monologue || st.result)}"</div>
+                  <div class="muted" style="font-size:11px;">Frustration: ${st.frustration}/100 · ${esc(st.result)}</div>
+                  <div class="meter-track"><div class="meter-fill" style="width:${st.frustration}%; background:${st.frustration >= 60 ? "var(--err)" : (st.frustration >= 30 ? "var(--warn)" : "var(--ok)")};"></div></div>
+                  ${st.screenshot_path ? `<img src="${esc(st.screenshot_path)}" alt="Step ${st.step}" style="margin-top:8px;" />` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : `<div class="card muted">Interactive persona engine not run.</div>`;
+
+      // Load Swarm
+      const lm = r.load_metrics;
+      document.getElementById("load-section").innerHTML = lm ? `
+        <div class="evidence" style="margin-bottom:12px;">
+          Locust Weighted Swarm (${lm.users} users · ${lm.duration_sec}s): ${lm.requests} reqs · ${lm.failures} failures (${(lm.fail_ratio * 100).toFixed(1)}%) · ${lm.rps} RPS · p50=${lm.p50_ms}ms · p95=${lm.p95_ms}ms ${lm.circuit_tripped ? "· [CIRCUIT BREAKER TRIPPED]" : ""}
+        </div>
+        ${(lm.per_route && lm.per_route.length) ? `
+          <table>
+            <thead><tr><th>Route</th><th>Reqs</th><th>Fails</th><th>p50</th><th>p95</th></tr></thead>
+            <tbody>
+              ${lm.per_route.map(rt => `<tr>
+                <td>${esc(rt.route)}</td>
+                <td>${rt.requests}</td>
+                <td class="${rt.failures ? "err" : "ok"}">${rt.failures}</td>
+                <td>${rt.p50_ms}ms</td>
+                <td>${rt.p95_ms}ms</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        ` : ""}
+      ` : `<span class="muted">Locust swarm not run.</span>`;
+
+      // Screenshots
+      const shots = r.screenshots || [];
+      const shotsSec = document.getElementById("shots-section");
+      if (shots.length) {
+        shotsSec.style.display = "block";
+        document.getElementById("shot-grid").innerHTML = shots.map(s => `
+          <div class="card">
+            <div class="muted" style="margin-bottom:8px;">${esc(s.label)}</div>
+            <img src="${esc(s.src)}" alt="${esc(s.label)}" />
+          </div>
+        `).join("");
+      } else {
+        shotsSec.style.display = "none";
+      }
+    }
+
+    let quadknobLoaded = false;
+    function syncQuadknob(enabled) {
+      const mount = document.getElementById("quadknob-mount");
+      if (!enabled) { mount.innerHTML = ""; return; }
+      if (!quadknobLoaded) {
+        const s = document.createElement("script");
+        s.type = "module";
+        s.src = "./quadknob.js";
+        document.head.appendChild(s);
+        quadknobLoaded = true;
+      }
+      mount.innerHTML = `
+        <quadknob-panel floating label="Report Cards" figure="frame"
+          css=".card { border-radius: {radius}px !important; padding: {padding}px !important; } .kpi-grid, .findings-list, .two-col, .shot-grid, .filmstrip { gap: {gap}px !important; } body { font-size: {size}px !important; }"
+          params='[
+            {"name":"radius","label":"Radius","stops":"radius","default":12},
+            {"name":"padding","label":"Padding","stops":"spacing","default":18,"token":"p-{label}"},
+            {"name":"gap","label":"Gap","stops":"spacing","default":16,"token":"gap-{label}"},
+            {"name":"size","label":"Text","min":12,"max":18,"step":1,"unit":"px","default":14}
+          ]'></quadknob-panel>
+      `;
+    }
+
+    async function boot() {
+      const params = new URLSearchParams(window.location.search);
+      const qkToggle = document.getElementById("quadknob-toggle");
+      if (params.get("tune") === "1") { qkToggle.checked = true; syncQuadknob(true); }
+      qkToggle.addEventListener("change", () => syncQuadknob(qkToggle.checked));
+      document.getElementById("severity-select").addEventListener("change", render);
+      document.getElementById("verification-select").addEventListener("change", render);
+
+      if (window.__USERSIM_REPORT__) {
+        document.getElementById("scenario-wrap").style.display = "none";
+        activeReport = window.__USERSIM_REPORT__;
+        render();
+        return;
+      }
+
+      const resp = await fetch("./seed-data.json");
+      const data = await resp.json();
+      seedScenarios = data.scenarios;
+      const sel = document.getElementById("scenario-select");
+      sel.addEventListener("change", () => { activeReport = seedScenarios[sel.value]; render(); });
+      activeReport = seedScenarios[sel.value];
+      render();
+    }
+    boot();
+  </script>
+</body>
+</html>
